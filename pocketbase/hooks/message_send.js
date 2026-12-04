@@ -2,6 +2,12 @@ routerAdd(
   'POST',
   '/backend/v1/messages/send',
   (e) => {
+    // Verificação explícita de autenticação: sem usuário logado, a rota não
+    // deve sequer chegar à checagem de propriedade do contato.
+    if (!e.auth || !e.auth.id) {
+      throw new UnauthorizedError('Authentication required')
+    }
+
     const body = e.requestInfo().body
     const contactId = body.contact_id
     const text = body.text || ''
