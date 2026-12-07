@@ -17,6 +17,10 @@ export const getMessages = (contactId: string) =>
 export const fetchInstanceQR = (instanceId: string) =>
   pb.send(`/backend/v1/instance/${instanceId}/qr`, { method: 'GET' })
 
+// Consulta o estado real na Evolution API e grava o status no registro.
+export const syncInstanceStatus = (instanceId: string) =>
+  pb.send(`/backend/v1/instance/${instanceId}/status`, { method: 'GET' })
+
 export const sendMessage = (
   contactId: string,
   data: {

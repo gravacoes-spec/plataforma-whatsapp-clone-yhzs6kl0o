@@ -10,7 +10,12 @@ import {
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert'
-import { getInstances, fetchInstanceQR, logoutInstance } from '@/services/whatsapp'
+import {
+  getInstances,
+  fetchInstanceQR,
+  logoutInstance,
+  syncInstanceStatus,
+} from '@/services/whatsapp'
 import { useRealtime } from '@/hooks/use-realtime'
 import { useAuth } from '@/hooks/use-auth'
 import { useToast } from '@/hooks/use-toast'
@@ -40,8 +45,21 @@ export default function ConnectionSetup() {
     }
   }
 
+  // Sincroniza com a Evolution API antes de reler o registro; falha de rede não bloqueia a tela.
+  const syncAndLoad = async () => {
+    try {
+      const current = await getInstances()
+      if (current.length > 0) {
+        await syncInstanceStatus(current[0].id)
+      }
+    } catch (e) {
+      console.error('Failed to sync instance status:', e)
+    }
+    await loadInstance()
+  }
+
   useEffect(() => {
-    loadInstance()
+    syncAndLoad()
   }, [])
 
   useRealtime(
@@ -54,7 +72,7 @@ export default function ConnectionSetup() {
 
   const handleRefresh = () => {
     setLoading(true)
-    loadInstance()
+    syncAndLoad()
   }
 
   const handleConnect = async (silent = false) => {
