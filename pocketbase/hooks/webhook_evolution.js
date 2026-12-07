@@ -55,6 +55,28 @@ routerAdd('POST', '/backend/v1/webhook/evolution', (e) => {
       const messageId = body.data?.key?.id
       const pushName = body.data?.pushName || remoteJid.split('@')[0]
 
+      // Nome do lead (coleção Leads) pelo telefone normalizado 55+DDD+número;
+      // pushName de mensagens de saída carrega o nome do PRÓPRIO remetente,
+      // por isso nunca é usado quando existe lead com esse telefone.
+      var leadName = ''
+      var contactPhoneDigits = (remoteJid.split('@')[0] || '').replace(/\D/g, '')
+      var isGroupJid = remoteJid.indexOf('@g.us') !== -1
+      if (!isGroupJid && contactPhoneDigits.length >= 10) {
+        var normalized = contactPhoneDigits
+        if (normalized.length === 10 || normalized.length === 11) normalized = '55' + normalized
+        var leadCandidates = []
+        try {
+          leadCandidates = $app.findRecordsByFilter(
+            'Leads',
+            'phone ~ "' + normalized.slice(-10) + '"',
+            '-created',
+            1,
+            0,
+          )
+        } catch (_) {}
+        if (leadCandidates.length > 0) leadName = leadCandidates[0].getString('name') || ''
+      }
+
       let type = 'text'
       let mimeType = ''
       let fileName = ''
@@ -164,12 +186,17 @@ routerAdd('POST', '/backend/v1/webhook/evolution', (e) => {
         contact.set('user_id', userId)
         contact.set('instance_id', instance.id)
         contact.set('remote_jid', remoteJid)
-        contact.set('name', pushName)
+        // Nome do lead tem prioridade; pushName só quando não há lead (ou sem nome).
+        contact.set('name', leadName || pushName)
         contact.set('phone', remoteJid.split('@')[0])
       }
 
       contact.set('last_message', type !== 'text' ? '📷 Mídia' : text)
       contact.set('last_message_at', new Date().toISOString())
+      // Contato existente: NÃO sobrescrever o nome já gravado com o pushName da mensagem.
+      if (!contact.id || !contact.getString('name')) {
+        contact.set('name', leadName || pushName)
+      }
       $app.saveNoValidate(contact)
 
       var messageCreated = false
