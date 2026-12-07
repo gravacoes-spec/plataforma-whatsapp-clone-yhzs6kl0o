@@ -1,4 +1,27 @@
 routerAdd('POST', '/backend/v1/webhook/evolution', (e) => {
+  // Autenticação: a Evolution API envia o segredo no header `apikey`.
+  // Falha fechado: sem segredo configurado ou sem correspondência, rejeita antes de ler o corpo.
+  // Comparação em tempo constante, feita inline (hooks não podem usar declarações de topo).
+  let expectedKey = ''
+  try {
+    expectedKey = $secrets.get('EVOLUTION_API_KEY') || ''
+  } catch (_) {
+    expectedKey = ''
+  }
+  let providedKey = ''
+  try {
+    providedKey = e.request.header.get('apikey') || ''
+  } catch (_) {
+    providedKey = ''
+  }
+  let diff = expectedKey.length === providedKey.length ? 0 : 1
+  for (let i = 0; i < providedKey.length; i++) {
+    diff |= providedKey.charCodeAt(i) ^ (expectedKey.charCodeAt(i) || 0)
+  }
+  if (!expectedKey || diff !== 0) {
+    return e.json(401, { error: 'unauthorized' })
+  }
+
   const body = e.requestInfo().body
   if (!body) return e.json(200, { ok: true })
 
