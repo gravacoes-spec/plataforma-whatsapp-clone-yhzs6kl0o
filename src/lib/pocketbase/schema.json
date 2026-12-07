@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T17:47:38.632Z",
+  "generatedAt": "2026-12-07T18:48:33.289Z",
   "collections": [
     {
       "name": "users",
@@ -1179,10 +1179,10 @@
       "name": "tasks",
       "type": "base",
       "apiRules": {
-        "list": "@request.auth.id != '' && (@request.auth.perfil_acess = 'Gestor' || @request.auth.perfil_acess = 'Suporte' || user_id = @request.auth.id)",
-        "view": "@request.auth.id != '' && (@request.auth.perfil_acess = 'Gestor' || @request.auth.perfil_acess = 'Suporte' || user_id = @request.auth.id)",
+        "list": "@request.auth.id != '' && ((@request.auth.perfil_acess = 'Gestor' || @request.auth.perfil_acess = 'Suporte' || user_id = @request.auth.id) || user_resp = @request.auth.id)",
+        "view": "@request.auth.id != '' && ((@request.auth.perfil_acess = 'Gestor' || @request.auth.perfil_acess = 'Suporte' || user_id = @request.auth.id) || user_resp = @request.auth.id)",
         "create": "@request.auth.id != ''",
-        "update": "@request.auth.id != '' && (@request.auth.perfil_acess = 'Gestor' || @request.auth.perfil_acess = 'Suporte' || user_id = @request.auth.id)",
+        "update": "@request.auth.id != '' && ((@request.auth.perfil_acess = 'Gestor' || @request.auth.perfil_acess = 'Suporte' || user_id = @request.auth.id) || user_resp = @request.auth.id)",
         "delete": "@request.auth.id != '' && (@request.auth.perfil_acess = 'Gestor' || @request.auth.perfil_acess = 'Suporte' || user_id = @request.auth.id || user_resp = @request.auth.id)"
       },
       "fields": [
